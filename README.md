@@ -1,88 +1,37 @@
 # Каталог персонажей «Игры престолов»
 
-Лабораторная работа № 4. Каталог загружает персонажей из An API of Ice and Fire страницами по 20. Поиск обращается к серверу по полному имени, например Jon Snow. Карточка запрашивается отдельно.
+ЛР5 на Compose Multiplatform продолжает каталог из ЛР4. Приложение загружает персонажей из An API of Ice and Fire, сохраняет страницы и просмотренные карточки, тему, язык и избранное. При ширине от 840 dp список и карточка отображаются рядом. В браузере выбранный экран имеет собственный адрес.
 
-[Отчёт по ЛР 4](docs/lab-4/report.docx)
+[Проверки и скриншоты ЛР5](docs/lab-5/README.md)
 
-## Возможности
+## Запуск
 
-- просмотр списка персонажей;
-- поиск персонажа по имени;
-- отображение заглушки вместо изображения;
-- просмотр подробной информации о персонаже;
-- переход к отцу персонажа, если он указан в исходных данных;
-- возврат к списку с сохранением запроса и положения прокрутки;
-- переключение светлой и тёмной темы;
-- переключение русского и английского языка;
-- обратная анимация при возврате на предыдущий экран.
+Команды выполняются из корня проекта. На macOS и Linux замените `.\gradlew.bat` на `./gradlew`.
 
-## Скриншоты предыдущей вехи
-
-### Каталог
-
-| Светлая тема | Тёмная тема | Английский язык |
-| --- | --- | --- |
-| ![Каталог на русском языке в светлой теме](docs/lab-1/screenshots/catalog-light-ru.jpg) | ![Каталог на русском языке в тёмной теме](docs/lab-1/screenshots/catalog-dark-ru.jpg) | ![Каталог на английском языке](docs/lab-1/screenshots/catalog-light-en.jpg) |
-
-### Детальная информация и поиск
-
-| Связь с отцом персонажа | Пустой результат поиска |
+| Платформа | Команда в PowerShell |
 | --- | --- |
-| ![Экран персонажа с переходом к отцу](docs/lab-1/screenshots/character-detail-en.jpg) | ![Сообщение о том, что ничего не найдено](docs/lab-1/screenshots/search-empty-state-ru.jpg) |
+| Desktop | `.\gradlew.bat :desktopApp:run` |
+| Web / Wasm | `.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun` |
+| Проверка Android без упаковки | `.\gradlew.bat :androidApp:compileDebugKotlin` |
+| Проверка версий Web / JS и Wasm | `.\gradlew.bat :webApp:compileKotlinJs :webApp:compileKotlinWasmJs` |
+| Проверка ресурсов RU и EN | `python tools/check-strings.py` |
 
-## Использованные технологии
+Для Desktop нужна JDK 17 или новее. Для Android — Android SDK 37. Android Studio открывает модуль `androidApp`.
 
-- Kotlin Multiplatform;
-- Compose Multiplatform и Material 3;
-- Navigation 3;
-- ViewModel, StateFlow и корутины;
-- Compose Resources для локализации интерфейса.
-
-## Структура проекта
-
-- `shared` — общий код, экраны, состояние, навигация, ресурсы и тестовые данные;
-- `desktopApp` — точка запуска версии для компьютера;
-- `androidApp` — приложение для Android;
-- `webApp` — приложение для браузера;
-- `iosApp` — проект приложения для iOS;
-- `tools` — проверка совпадения ключей локализации.
-
-## Запуск на компьютере
-
-Windows:
+## Проверка браузера без сети
 
 ```powershell
-.\gradlew.bat :desktopApp:run
+.\gradlew.bat :webApp:wasmJsBrowserDevelopmentExecutableDistribution
+python -m http.server 8080 --bind 127.0.0.1 --directory webApp/build/dist/wasmJs/developmentExecutable
 ```
 
-macOS и Linux:
+Откройте `http://127.0.0.1:8080`, дождитесь списка, отметьте звёздочкой открытого персонажа. В браузере включите Network → Disable cache и Offline. После перезагрузки видны сохранённые список и карточка. Например, адрес `/#/characters/1` открывает первую карточку. В «Избранном» можно скачать JSON с сохранёнными сведениями.
 
-```bash
-./gradlew :desktopApp:run
-```
+## Устройство
 
-## Сборка Android-приложения
+- Общий модуль `shared` описывает контракт `KeyValueStore`. Desktop пишет в файлы в `~/.got-catalog`, Android использует SharedPreferences, Web — localStorage, iOS — NSUserDefaults.
+- `CharacterRepositoryImpl` получает данные через Ktor и сохраняет страницы по запросу и номеру. Пустая страница и отсутствие ключа имеют разный смысл. Карточка и необязательная связь с отцом запрашиваются отдельно.
+- `Navigator` хранит стек объектов экранов. Для широкого окна Navigation 3 использует сцену `CatalogScene` с двумя панелями. На Web адрес восстанавливает стек после перезагрузки, в том числе при переходах назад и вперёд.
+- Тексты интерфейса лежат в `shared/src/commonMain/composeResources`. ViewModel передаёт экрану состояние и обработчик действий.
 
-```powershell
-.\gradlew.bat :androidApp:assembleDebug
-```
-
-На macOS и Linux используется та же задача через `./gradlew`.
-
-## Запуск в браузере
-
-```powershell
-.\gradlew.bat :webApp:wasmJsBrowserDevelopmentRun
-```
-
-На macOS и Linux:
-
-```bash
-./gradlew :webApp:wasmJsBrowserDevelopmentRun
-```
-
-## Проверка локализации
-
-```powershell
-python tools\check-strings.py
-```
+[Отчёт по ЛР4](docs/lab-4/report.docx) · [Отчёт по ЛР1](docs/lab-1/report.docx)
