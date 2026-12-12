@@ -13,7 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ru.`as`.gameofthronescatalog.data.CharacterRepositoryImpl
-import ru.`as`.gameofthronescatalog.domain.CharacterRepository
+import ru.`as`.gameofthronescatalog.data.store.AppSettings
+import ru.`as`.gameofthronescatalog.data.store.KeyValueStore
+import ru.`as`.gameofthronescatalog.data.store.rememberKeyValueStore
 import ru.`as`.gameofthronescatalog.navigation.AppNavDisplay
 import ru.`as`.gameofthronescatalog.navigation.Navigator
 import ru.`as`.gameofthronescatalog.ui.detail.CharacterDetailViewModelFactory
@@ -22,19 +24,25 @@ import ru.`as`.gameofthronescatalog.ui.list.CharacterListViewModelFactory
 @Composable
 @Preview
 fun App() {
-    var language by remember { mutableStateOf(AppLanguage.Russian) }
-    App(
-        language = language,
-        onLanguageChanged = { language = it },
-    )
+    val store = rememberKeyValueStore()
+    val settings = remember(store) { AppSettings(store) }
+    var language by remember { mutableStateOf(settings.language) }
+    ProvideLanguage(language) {
+        App(store, language) {
+            settings.language = it
+            language = it
+        }
+    }
 }
 
 @Composable
 fun App(
+    store: KeyValueStore,
     language: AppLanguage,
     onLanguageChanged: (AppLanguage) -> Unit,
 ) {
-    var isDarkTheme by remember { mutableStateOf(false) }
+    val settings = remember(store) { AppSettings(store) }
+    var isDarkTheme by remember { mutableStateOf(settings.dark) }
     val repository = remember { CharacterRepositoryImpl() }
     androidx.compose.runtime.DisposableEffect(repository) { onDispose { repository.close() } }
     val navigator = remember { Navigator() }
@@ -52,7 +60,10 @@ fun App(
                     SettingsBar(
                         isDarkTheme = isDarkTheme,
                         language = language,
-                        onToggleTheme = { isDarkTheme = !isDarkTheme },
+                        onToggleTheme = {
+                            settings.dark = !isDarkTheme
+                            isDarkTheme = !isDarkTheme
+                        },
                         onToggleLanguage = {
                             val newLanguage = if (language == AppLanguage.Russian) {
                                 AppLanguage.English
