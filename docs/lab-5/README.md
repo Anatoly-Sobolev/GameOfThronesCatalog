@@ -2,6 +2,8 @@
 
 Ветка `feature/lab-5_platform` продолжает ЛР4 в `develop`. Исходный коммит `7d7a673` содержит принятую сетевую версию. [PR ЛР4](https://github.com/Anatoly-Sobolev/GameOfThronesCatalog/pull/4)
 
+[Общий отчёт по ЛР5 и ЛР6 (PDF)](report.pdf) · [Редактируемая версия (DOCX)](report.docx)
+
 ## Реализация
 
 | Сценарий | Как это устроено |
