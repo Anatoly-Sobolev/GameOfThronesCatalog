@@ -24,4 +24,10 @@
     <string name="father_label">Father</string>
     <string name="retry_load">Loading failed. Retry</string>
     <string name="cached_data">Showing saved data</string>
+    <string name="favorites">Favorites</string>
+    <string name="no_favorites">No favorite characters yet</string>
+    <string name="add_favorite">☆ Add to favorites</string>
+    <string name="remove_favorite">★ Remove from favorites</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
 </resources>

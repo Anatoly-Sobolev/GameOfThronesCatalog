@@ -10,7 +10,7 @@ class Navigator {
     val backStack = _backStack.asStateFlow()
 
     fun open(screen: Screen) {
-        _backStack.update { it + screen }
+        _backStack.update { if (it.last() == screen) it else it + screen }
     }
 
     fun back() {

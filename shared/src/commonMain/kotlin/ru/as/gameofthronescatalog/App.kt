@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import ru.`as`.gameofthronescatalog.data.FavoritesStore
 import ru.`as`.gameofthronescatalog.data.CharacterCache
 import ru.`as`.gameofthronescatalog.data.CharacterRepositoryImpl
 import ru.`as`.gameofthronescatalog.data.store.AppSettings
@@ -44,7 +45,9 @@ fun App(
 ) {
     val settings = remember(store) { AppSettings(store) }
     var isDarkTheme by remember { mutableStateOf(settings.dark) }
-    val repository = remember(store) { CharacterRepositoryImpl(CharacterCache(store)) }
+    val cache = remember(store) { CharacterCache(store) }
+    val favorites = remember(cache) { FavoritesStore(cache) }
+    val repository = remember(cache) { CharacterRepositoryImpl(cache) }
     androidx.compose.runtime.DisposableEffect(repository) { onDispose { repository.close() } }
     val navigator = remember { Navigator() }
     val listViewModelFactory = remember {
@@ -61,6 +64,7 @@ fun App(
                     SettingsBar(
                         isDarkTheme = isDarkTheme,
                         language = language,
+                        onFavorites = { navigator.open(Screen.Favorites) },
                         onToggleTheme = {
                             settings.dark = !isDarkTheme
                             isDarkTheme = !isDarkTheme
@@ -76,6 +80,7 @@ fun App(
                     )
                     AppNavDisplay(
                         navigator = navigator,
+                        favorites = favorites,
                         listViewModelFactory = listViewModelFactory,
                         detailViewModelFactory = detailViewModelFactory,
                         modifier = Modifier.weight(1f),

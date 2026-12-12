@@ -24,4 +24,10 @@
     <string name="father_label">Отец</string>
     <string name="retry_load">Ошибка загрузки. Повторить</string>
     <string name="cached_data">Показаны сохранённые данные</string>
+    <string name="favorites">Избранное</string>
+    <string name="no_favorites">Пока нет избранных персонажей</string>
+    <string name="add_favorite">☆ В избранное</string>
+    <string name="remove_favorite">★ Убрать из избранного</string>
+    <string name="male">Мужской</string>
+    <string name="female">Женский</string>
 </resources>
