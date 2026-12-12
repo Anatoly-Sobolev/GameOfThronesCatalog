@@ -14,8 +14,9 @@ class FavoritesStore(private val cache: CharacterCache) {
     val items = _items.asStateFlow()
     private val writes = Mutex()
 
-    fun asJson(): String = kotlinx.serialization.json.Json { prettyPrint = true }
-        .encodeToString(items.value.map { it.toStored() })
+    private val exportFormat = kotlinx.serialization.json.Json { prettyPrint = true }
+
+    fun asJson(): String = exportFormat.encodeToString(items.value.map { it.toStored() })
 
     suspend fun toggle(character: Character) = writes.withLock {
         val current = _items.value

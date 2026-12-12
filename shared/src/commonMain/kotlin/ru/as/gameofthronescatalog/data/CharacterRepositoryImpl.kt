@@ -68,8 +68,10 @@ class CharacterRepositoryImpl(private val cache: CharacterCache) : CharacterRepo
             request()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (failure: Exception) {
-            val saved = cache.read(key) ?: throw failure
+        } catch (failure: Throwable) {
+            // Ktor 3.1 on JS and Wasm wraps a rejected browser fetch in Error.
+            if (failure !is Exception && !(failure is Error && failure.message == "Fail to fetch")) throw failure
+            val saved = cache.read(key) ?: throw IllegalStateException("Network request failed", failure)
             return@withContext CatalogData(saved, fromCache = true)
         }
         if (allowMissing && response.status == HttpStatusCode.NotFound) {
