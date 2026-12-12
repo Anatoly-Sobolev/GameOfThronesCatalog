@@ -4,7 +4,13 @@ const entry = new URL('index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
-    await cache.addAll([entry, new URL('styles.css', self.registration.scope).href]);
+    const resources = 'composeResources/gameofthronescatalog.shared.generated.resources/';
+    await cache.addAll([
+      entry,
+      'styles.css',
+      resources + 'values/strings.commonMain.cvr',
+      resources + 'values-en/strings.commonMain.cvr',
+    ].map(path => new URL(path, self.registration.scope).href));
     await self.skipWaiting();
   })());
 });
