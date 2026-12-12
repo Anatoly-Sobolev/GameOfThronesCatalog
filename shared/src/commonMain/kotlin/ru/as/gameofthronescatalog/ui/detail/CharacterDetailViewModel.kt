@@ -25,9 +25,17 @@ class CharacterDetailViewModel(
         _state.value = CharacterDetailState()
         viewModelScope.launch {
             try {
-                val character = repository.getCharacter(characterId)
-                val father = character?.fatherId?.let { repository.getCharacter(it) }
-                _state.value = CharacterDetailState(character, father, status = LoadStatus.Ready)
+                val result = repository.getCharacter(characterId)
+                val father = result.value?.fatherId?.let {
+                    try {
+                        repository.getCharacter(it).value
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                _state.value = CharacterDetailState(result.value, father, LoadStatus.Ready, result.fromCache)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

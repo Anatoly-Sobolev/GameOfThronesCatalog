@@ -23,4 +23,5 @@
     <string name="character_not_found">Персонаж не найден</string>
     <string name="father_label">Отец</string>
     <string name="retry_load">Ошибка загрузки. Повторить</string>
+    <string name="cached_data">Показаны сохранённые данные</string>
 </resources>

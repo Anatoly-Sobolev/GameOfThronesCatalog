@@ -23,4 +23,5 @@
     <string name="character_not_found">Character not found</string>
     <string name="father_label">Father</string>
     <string name="retry_load">Loading failed. Retry</string>
+    <string name="cached_data">Showing saved data</string>
 </resources>

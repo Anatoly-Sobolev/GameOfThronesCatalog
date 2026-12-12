@@ -6,13 +6,16 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import ru.`as`.gameofthronescatalog.domain.CatalogData
 import ru.`as`.gameofthronescatalog.domain.Character
 import ru.`as`.gameofthronescatalog.domain.CharacterRepository
 
@@ -21,36 +24,63 @@ private data class CharacterDto(
     val url: String, val name: String, val gender: String, val culture: String,
     val born: String, val died: String, val titles: List<String>,
     val aliases: List<String>, val father: String,
-) {
-    fun toCharacter(): Character {
-        val id = url.substringAfterLast('/').toInt()
-        return Character(id, name.ifBlank { aliases.firstOrNull { it.isNotBlank() } ?: "#$id" },
-            gender, culture, born, died, titles.filter { it.isNotBlank() }, father.substringAfterLast('/').toIntOrNull())
-    }
+)
+
+private fun CharacterDto.toCharacter(): Character {
+    val id = url.substringAfterLast('/').toInt()
+    return Character(id, name.ifBlank { aliases.firstOrNull { it.isNotBlank() } ?: "#$id" },
+        gender, culture, born, died, titles.filter { it.isNotBlank() }, father.substringAfterLast('/').toIntOrNull())
 }
 
-class CharacterRepositoryImpl : CharacterRepository {
+class CharacterRepositoryImpl(private val cache: CharacterCache) : CharacterRepository {
     private val client = HttpClient {
         install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         install(HttpTimeout) { requestTimeoutMillis = 15000 }
     }
     private val endpoint = "https://anapioficeandfire.com/api/characters"
 
-    override suspend fun getCharacters(query: String, page: Int): List<Character> = withContext(Dispatchers.Default) {
-        val response = client.get(endpoint) {
-            parameter("page", page)
-            parameter("pageSize", 20)
-            if (query.isNotBlank()) parameter("name", query.trim())
+    override suspend fun getCharacters(query: String, page: Int) = load(
+        key = "page.$page.${query.trim().lowercase()}",
+        request = {
+            client.get(endpoint) {
+                parameter("page", page)
+                parameter("pageSize", 20)
+                if (query.isNotBlank()) parameter("name", query.trim())
+            }
+        },
+        decode = { it.body<List<CharacterDto>>().map(CharacterDto::toCharacter) },
+    )
+
+    override suspend fun getCharacter(id: Int): CatalogData<Character?> {
+        val result = load("character.$id", { client.get("$endpoint/$id") }, allowMissing = true) {
+            listOf(it.body<CharacterDto>().toCharacter())
         }
-        check(response.status.isSuccess()) { "HTTP ${response.status.value}" }
-        response.body<List<CharacterDto>>().map { it.toCharacter() }
+        return CatalogData(result.value.firstOrNull { it.id == id }, result.fromCache)
     }
 
-    override suspend fun getCharacter(id: Int): Character? = withContext(Dispatchers.Default) {
-        val response = client.get("$endpoint/$id")
-        if (response.status == HttpStatusCode.NotFound) return@withContext null
+    private suspend fun load(
+        key: String,
+        request: suspend () -> HttpResponse,
+        allowMissing: Boolean = false,
+        decode: suspend (HttpResponse) -> List<Character>,
+    ): CatalogData<List<Character>> = withContext(Dispatchers.Default) {
+        val response = try {
+            request()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            val saved = cache.read(key) ?: throw failure
+            return@withContext CatalogData(saved, fromCache = true)
+        }
+        if (allowMissing && response.status == HttpStatusCode.NotFound) {
+            cache.save(key, emptyList())
+            return@withContext CatalogData(emptyList())
+        }
         check(response.status.isSuccess()) { "HTTP ${response.status.value}" }
-        response.body<CharacterDto>().toCharacter()
+        val characters = decode(response)
+        cache.save(key, characters)
+        CatalogData(characters)
     }
+
     fun close() = client.close()
 }

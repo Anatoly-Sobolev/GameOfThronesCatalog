@@ -31,8 +31,12 @@ class CharacterListViewModel(
                 if (debounce) kotlinx.coroutines.delay(400)
                 val page = repository.getCharacters(current.searchQuery, nextPage)
                 nextPage++
-                _state.value = current.copy(characters = current.characters + page,
-                    status = LoadStatus.Ready, more = page.size == 20)
+                _state.value = current.copy(
+                    characters = (current.characters + page.value).distinctBy { it.id },
+                    status = LoadStatus.Ready,
+                    more = page.value.size == 20,
+                    fromCache = current.fromCache || page.fromCache,
+                )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

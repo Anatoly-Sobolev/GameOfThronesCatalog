@@ -13,6 +13,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
+import gameofthronescatalog.shared.generated.resources.cached_data
 import gameofthronescatalog.shared.generated.resources.retry_load
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -52,6 +53,7 @@ fun CharacterDetailScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
+        if (state.fromCache) Text(stringResource(Res.string.cached_data), Modifier.padding(horizontal = 16.dp))
         val character = state.character
         if (state.status == LoadStatus.Loading) {
             CircularProgressIndicator()

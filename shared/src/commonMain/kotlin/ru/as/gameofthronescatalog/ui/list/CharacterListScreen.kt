@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
+import gameofthronescatalog.shared.generated.resources.cached_data
 import gameofthronescatalog.shared.generated.resources.retry_load
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ fun CharacterListScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
+        if (state.fromCache) Text(stringResource(Res.string.cached_data), Modifier.padding(horizontal = 16.dp))
         OutlinedTextField(
             value = state.searchQuery,
             onValueChange = { query ->

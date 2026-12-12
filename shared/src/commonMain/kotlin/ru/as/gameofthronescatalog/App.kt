@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import ru.`as`.gameofthronescatalog.data.CharacterCache
 import ru.`as`.gameofthronescatalog.data.CharacterRepositoryImpl
 import ru.`as`.gameofthronescatalog.data.store.AppSettings
 import ru.`as`.gameofthronescatalog.data.store.KeyValueStore
@@ -43,7 +44,7 @@ fun App(
 ) {
     val settings = remember(store) { AppSettings(store) }
     var isDarkTheme by remember { mutableStateOf(settings.dark) }
-    val repository = remember { CharacterRepositoryImpl() }
+    val repository = remember(store) { CharacterRepositoryImpl(CharacterCache(store)) }
     androidx.compose.runtime.DisposableEffect(repository) { onDispose { repository.close() } }
     val navigator = remember { Navigator() }
     val listViewModelFactory = remember {
