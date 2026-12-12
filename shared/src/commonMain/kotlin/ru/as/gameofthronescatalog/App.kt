@@ -25,12 +25,12 @@ import ru.`as`.gameofthronescatalog.ui.list.CharacterListViewModelFactory
 
 @Composable
 @Preview
-fun App() {
+fun App(navigator: Navigator = remember { Navigator() }) {
     val store = rememberKeyValueStore()
     val settings = remember(store) { AppSettings(store) }
     var language by remember { mutableStateOf(settings.language) }
     ProvideLanguage(language) {
-        App(store, language) {
+        App(store, language, navigator) {
             settings.language = it
             language = it
         }
@@ -41,6 +41,7 @@ fun App() {
 fun App(
     store: KeyValueStore,
     language: AppLanguage,
+    navigator: Navigator = remember { Navigator() },
     onLanguageChanged: (AppLanguage) -> Unit,
 ) {
     val settings = remember(store) { AppSettings(store) }
@@ -49,7 +50,6 @@ fun App(
     val favorites = remember(cache) { FavoritesStore(cache) }
     val repository = remember(cache) { CharacterRepositoryImpl(cache) }
     androidx.compose.runtime.DisposableEffect(repository) { onDispose { repository.close() } }
-    val navigator = remember { Navigator() }
     val listViewModelFactory = remember {
         CharacterListViewModelFactory(navigator, repository)
     }

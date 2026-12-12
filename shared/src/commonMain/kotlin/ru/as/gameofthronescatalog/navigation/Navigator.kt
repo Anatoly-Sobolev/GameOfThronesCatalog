@@ -2,20 +2,30 @@ package ru.`as`.gameofthronescatalog.navigation
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import ru.`as`.gameofthronescatalog.Screen
 
-class Navigator {
-    private val _backStack = MutableStateFlow<List<Screen>>(listOf(Screen.List))
+class Navigator(
+    initial: List<Screen> = listOf(Screen.List),
+    private val addressChanged: (List<Screen>, Boolean) -> Unit = { _, _ -> },
+) {
+    private val _backStack = MutableStateFlow(initial)
     val backStack = _backStack.asStateFlow()
 
     fun open(screen: Screen) {
-        _backStack.update { if (it.last() == screen) it else it + screen }
+        val stack = _backStack.value
+        if (stack.last() == screen) return
+        _backStack.value = stack + screen
+        addressChanged(_backStack.value, false)
     }
 
     fun back() {
-        _backStack.update { stack ->
-            if (stack.size > 1) stack.dropLast(1) else stack
-        }
+        val stack = _backStack.value
+        if (stack.size == 1) return
+        _backStack.value = stack.dropLast(1)
+        addressChanged(_backStack.value, true)
+    }
+
+    fun restore(stack: List<Screen>) {
+        _backStack.value = stack
     }
 }
