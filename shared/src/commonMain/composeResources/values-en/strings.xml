@@ -30,4 +30,5 @@
     <string name="remove_favorite">★ Remove from favorites</string>
     <string name="male">Male</string>
     <string name="female">Female</string>
+    <string name="select_character">Select a character from the list</string>
 </resources>

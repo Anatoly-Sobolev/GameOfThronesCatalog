@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -40,38 +42,41 @@ fun AppNavDisplay(
     val saved by favorites.items.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
-    NavDisplay(
-        backStack = backStack,
-        modifier = modifier,
-        onBack = navigator::back,
-        transitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.Start) },
-        popTransitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.End) },
-        predictivePopTransitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.End) },
-        entryProvider = entryProvider {
-            entry<Screen.List> {
-                val viewModel: CharacterListViewModel = viewModel(factory = listViewModelFactory)
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                CharacterListScreen(state = state, onIntent = viewModel::onIntent)
-            }
+    BoxWithConstraints(modifier) {
+        val strategies = if (maxWidth >= 840.dp) listOf(catalogSceneStrategy) else emptyList()
+        NavDisplay(
+            sceneStrategies = strategies,
+            backStack = backStack,
+            onBack = navigator::back,
+            transitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.Start) },
+            popTransitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.End) },
+            predictivePopTransitionSpec = { slide(AnimatedContentTransitionScope.SlideDirection.End) },
+            entryProvider = entryProvider {
+                entry<Screen.List> {
+                    val viewModel: CharacterListViewModel = viewModel(factory = listViewModelFactory)
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    CharacterListScreen(state = state, onIntent = viewModel::onIntent)
+                }
 
-            entry<Screen.Favorites> {
-                FavoritesScreen(saved, { navigator.open(Screen.Detail(it)) }, navigator::back)
-            }
-            entry<Screen.Detail> { screen ->
-                val viewModel: CharacterDetailViewModel = viewModel(
-                    key = "detail-${screen.characterId}",
-                    factory = detailViewModelFactory,
-                    extras = CharacterDetailViewModelFactory.extrasFor(screen.characterId),
-                )
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                CharacterDetailScreen(
-                    state, viewModel::onIntent,
-                    isFavorite = saved.any { it.id == screen.characterId },
-                    onToggleFavorite = { character -> scope.launch { favorites.toggle(character) } },
-                )
-            }
-        },
-    )
+                entry<Screen.Favorites> {
+                    FavoritesScreen(saved, { navigator.open(Screen.Detail(it)) }, navigator::back)
+                }
+                entry<Screen.Detail> { screen ->
+                    val viewModel: CharacterDetailViewModel = viewModel(
+                        key = "detail-${screen.characterId}",
+                        factory = detailViewModelFactory,
+                        extras = CharacterDetailViewModelFactory.extrasFor(screen.characterId),
+                    )
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    CharacterDetailScreen(
+                        state, viewModel::onIntent,
+                        isFavorite = saved.any { it.id == screen.characterId },
+                        onToggleFavorite = { character -> scope.launch { favorites.toggle(character) } },
+                    )
+                }
+            },
+        )
+    }
 }
 
 private fun AnimatedContentTransitionScope<*>.slide(
