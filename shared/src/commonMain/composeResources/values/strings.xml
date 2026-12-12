@@ -31,4 +31,9 @@
     <string name="male">Мужской</string>
     <string name="female">Женский</string>
     <string name="select_character">Выберите персонажа из списка</string>
+    <string name="export_favorites">Экспортировать избранное</string>
+    <string name="export_saved">Файл сохранён в %1$s</string>
+    <string name="export_downloaded">Файл передан в загрузки браузера</string>
+    <string name="export_unsupported">Экспорт на этой платформе недоступен</string>
+    <string name="export_failed">Не удалось сохранить файл</string>
 </resources>

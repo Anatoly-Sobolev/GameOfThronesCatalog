@@ -41,6 +41,7 @@ fun AppNavDisplay(
 
     val saved by favorites.items.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val exporter = ru.`as`.gameofthronescatalog.platform.rememberFileExporter()
 
     BoxWithConstraints(modifier) {
         val strategies = if (maxWidth >= 840.dp) listOf(catalogSceneStrategy) else emptyList()
@@ -59,7 +60,9 @@ fun AppNavDisplay(
                 }
 
                 entry<Screen.Favorites> {
-                    FavoritesScreen(saved, { navigator.open(Screen.Detail(it)) }, navigator::back)
+                    FavoritesScreen(saved, { navigator.open(Screen.Detail(it)) }, navigator::back) {
+                        exporter.export(favorites.asJson())
+                    }
                 }
                 entry<Screen.Detail> { screen ->
                     val viewModel: CharacterDetailViewModel = viewModel(
