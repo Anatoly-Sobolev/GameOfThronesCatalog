@@ -1,6 +1,13 @@
 package ru.`as`.gameofthronescatalog.ui.detail
 
 import ru.`as`.gameofthronescatalog.ui.LoadStatus
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import gameofthronescatalog.shared.generated.resources.add_favorite
+import gameofthronescatalog.shared.generated.resources.remove_favorite
+import gameofthronescatalog.shared.generated.resources.male
+import gameofthronescatalog.shared.generated.resources.female
+import ru.`as`.gameofthronescatalog.domain.Character
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
+import gameofthronescatalog.shared.generated.resources.cached_data
 import gameofthronescatalog.shared.generated.resources.retry_load
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,8 +45,10 @@ import ru.`as`.gameofthronescatalog.CharacterPlaceholder
 fun CharacterDetailScreen(
     state: CharacterDetailState,
     onIntent: (CharacterDetailIntent) -> Unit,
+    isFavorite: Boolean,
+    onToggleFavorite: (Character) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Button(
             onClick = { onIntent(CharacterDetailIntent.BackClicked) },
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -52,6 +62,7 @@ fun CharacterDetailScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
+        if (state.fromCache) Text(stringResource(Res.string.cached_data), Modifier.padding(horizontal = 16.dp))
         val character = state.character
         if (state.status == LoadStatus.Loading) {
             CircularProgressIndicator()
@@ -67,8 +78,15 @@ fun CharacterDetailScreen(
                 name = character.name,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
+            Button(onClick = { onToggleFavorite(character) }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(stringResource(if (isFavorite) Res.string.remove_favorite else Res.string.add_favorite))
+            }
             CharacterField(Res.string.name_label, character.name)
-            CharacterField(Res.string.gender_label, character.gender)
+            CharacterField(Res.string.gender_label, when (character.gender) {
+                "Male" -> stringResource(Res.string.male)
+                "Female" -> stringResource(Res.string.female)
+                else -> character.gender
+            })
             CharacterField(Res.string.culture_label, character.culture)
             CharacterField(Res.string.born_label, character.born)
             CharacterField(Res.string.died_label, character.died)

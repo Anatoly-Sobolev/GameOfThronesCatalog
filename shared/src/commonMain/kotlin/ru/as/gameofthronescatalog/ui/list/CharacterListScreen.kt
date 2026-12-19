@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.CircularProgressIndicator
+import gameofthronescatalog.shared.generated.resources.cached_data
 import gameofthronescatalog.shared.generated.resources.retry_load
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ fun CharacterListScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
+        if (state.fromCache) Text(stringResource(Res.string.cached_data), Modifier.padding(horizontal = 16.dp))
         OutlinedTextField(
             value = state.searchQuery,
             onValueChange = { query ->
@@ -80,7 +82,7 @@ fun CharacterListScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(state.characters, key = { it.id }) { character ->
-                    CharacterCard(character, onIntent)
+                    CharacterCard(character) { onIntent(CharacterListIntent.CharacterClicked(it)) }
                 }
                 if (state.more) item {
                     if (state.status == LoadStatus.Failed) {
@@ -96,9 +98,9 @@ fun CharacterListScreen(
 }
 
 @Composable
-private fun CharacterCard(
+internal fun CharacterCard(
     character: Character,
-    onIntent: (CharacterListIntent) -> Unit,
+    onOpen: (Int) -> Unit,
 ) {
     Card(
         modifier = Modifier
@@ -129,7 +131,7 @@ private fun CharacterCard(
                     },
                 )
             }
-            Button(onClick = { onIntent(CharacterListIntent.CharacterClicked(character.id)) }) {
+            Button(onClick = { onOpen(character.id) }) {
                 Text(stringResource(Res.string.open_details))
             }
         }

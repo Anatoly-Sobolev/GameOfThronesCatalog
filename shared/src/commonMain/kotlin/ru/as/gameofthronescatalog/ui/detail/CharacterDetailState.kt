@@ -7,4 +7,5 @@ data class CharacterDetailState(
     val character: Character? = null,
     val father: Character? = null,
     val status: LoadStatus = LoadStatus.Loading,
+    val fromCache: Boolean = false,
 )
