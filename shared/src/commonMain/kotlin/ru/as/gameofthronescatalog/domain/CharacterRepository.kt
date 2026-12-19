@@ -1,7 +1,8 @@
 package ru.`as`.gameofthronescatalog.domain
 
-interface CharacterRepository {
-    suspend fun getCharacters(): List<Character>
+data class CatalogData<out T>(val value: T, val fromCache: Boolean = false)
 
-    suspend fun getCharacter(id: Int): Character
+interface CharacterRepository {
+    suspend fun getCharacters(query: String, page: Int): CatalogData<List<Character>>
+    suspend fun getCharacter(id: Int): CatalogData<Character?>
 }

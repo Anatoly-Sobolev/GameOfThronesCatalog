@@ -21,4 +21,19 @@
     <string name="titles_label">Titles</string>
     <string name="not_available">Not available</string>
     <string name="character_not_found">Character not found</string>
+    <string name="father_label">Father</string>
+    <string name="retry_load">Loading failed. Retry</string>
+    <string name="cached_data">Showing saved data</string>
+    <string name="favorites">Favorites</string>
+    <string name="no_favorites">No favorite characters yet</string>
+    <string name="add_favorite">☆ Add to favorites</string>
+    <string name="remove_favorite">★ Remove from favorites</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="select_character">Select a character from the list</string>
+    <string name="export_favorites">Export favorites</string>
+    <string name="export_saved">File saved to %1$s</string>
+    <string name="export_downloaded">File sent to browser downloads</string>
+    <string name="export_unsupported">Export is unavailable on this platform</string>
+    <string name="export_failed">Could not save the file</string>
 </resources>
