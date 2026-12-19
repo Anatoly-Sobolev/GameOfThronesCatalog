@@ -61,6 +61,7 @@ fun AppNavDisplay(
 
                 entry<Screen.Favorites> {
                     FavoritesScreen(saved, { navigator.open(Screen.Detail(it)) }, navigator::back) {
+                        // The favorites store supplies JSON. The platform exporter writes or downloads it.
                         exporter.export(favorites.asJson())
                     }
                 }

@@ -44,6 +44,7 @@ class CharacterRepositoryImpl(private val cache: CharacterCache) : CharacterRepo
         request = {
             client.get(endpoint) {
                 parameter("page", page)
+                // ViewModel uses this same page size to detect the end of the list.
                 parameter("pageSize", 20)
                 if (query.isNotBlank()) parameter("name", query.trim())
             }
@@ -64,6 +65,7 @@ class CharacterRepositoryImpl(private val cache: CharacterCache) : CharacterRepo
         allowMissing: Boolean = false,
         decode: suspend (HttpResponse) -> List<Character>,
     ): CatalogData<List<Character>> = withContext(Dispatchers.Default) {
+        // Try the network first. A failed request can fall back to the saved page or card.
         val response = try {
             request()
         } catch (cancelled: CancellationException) {

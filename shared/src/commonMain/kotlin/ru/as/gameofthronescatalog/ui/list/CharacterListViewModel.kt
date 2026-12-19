@@ -34,6 +34,7 @@ class CharacterListViewModel(
                 _state.value = current.copy(
                     characters = (current.characters + page.value).distinctBy { it.id },
                     status = LoadStatus.Ready,
+                    // A short page ends pagination under the repository’s current page-size contract.
                     more = page.value.size == 20,
                     fromCache = current.fromCache || page.fromCache,
                 )
